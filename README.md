@@ -1,65 +1,65 @@
-# فورم التوظيف - ابن الشام
+# Ibn Al Sham Careers Form
 
-صفحة التقديم على وظائف مطعم ابن الشام: كاشير، كول سنتر / خدمة عملاء، ومضيف / سيرفس.
-صفحة واحدة عربي RTL بالذهبي والأسود، من غير أي مكتبات خارجية غير خطوط Google.
+Application page for Ibn Al Sham restaurant hiring: cashier, call center / customer service, and host.
+A single Arabic RTL page, gold on black, with no external libraries beyond Google Fonts.
 
-## مهم: الريبو ده الفرونت-إند بس
+## Important: this repo is the frontend only
 
-اللي هنا هو الصفحة (HTML/CSS/JS) بس. الجزء الخلفي اللي بيستقبل الطلبات ويسجلها في Google Sheet ويبعت إيميل التأكيد موجود جوه مشروع Google Apps Script، ومش موجود في الريبو ده. يعني المشروع هنا مش كامل لوحده، والصفحة مش هتبعت طلبات من غير الجزء الخلفي.
+What is here is the page (HTML/CSS/JS) only. The backend that receives applications, logs them to a Google Sheet and sends the confirmation email lives in the Google Apps Script project and is not included in this repo. The project is therefore not complete on its own, and the page will not submit applications without that backend.
 
-## اللي في المشروع
+## What's in the repo
 
-| الملف | إيه هو |
+| File | What it is |
 |---|---|
-| `index.html` | الصفحة كلها: الهيدر، الوظائف، الفورم، الفوتر، ولوجو ابن الشام كـ SVG |
-| `styles.css` | التصميم كامل |
-| `script.js` | اختيار الوظيفة، إظهار حقول حسب الوظيفة، التحقق من البيانات، واقتراح تصحيح الإيميل |
-| `preview.png` | صورة من الصفحة |
+| `index.html` | The whole page: header, open positions, the form, footer, and the Ibn Al Sham logo as inline SVG |
+| `styles.css` | The full design |
+| `script.js` | Role selection, showing fields based on the chosen role, form validation, and email typo suggestions |
+| `preview.png` | Screenshot of the page |
 
-## إزاي الفورم بيبعت البيانات
+## How the form submits
 
-`script.js` بيبعت البيانات بالدالة دي:
+`script.js` sends the data with:
 
 ```js
 google.script.run.submitApplication(payload)
 ```
 
-يعني الصفحة محتاجة تشتغل جوه **Google Apps Script** (خدمة HtmlService)، مش كملف HTML عادي على أي سيرفر.
-الجزء الخلفي (استقبال الطلب، تسجيله في Google Sheet، وإرسال إيميل التأكيد للمتقدم) موجود جوه مشروع Apps Script نفسه، ومش جزء من الريبو ده.
+That means the page has to run inside **Google Apps Script** (the HtmlService), not as a plain HTML file on any server.
+The backend (receiving the application, logging it to a Google Sheet, sending the applicant a confirmation email) lives in the Apps Script project itself and is not part of this repo.
 
-الصفحة الحالية شغالة على (ده اللينك العام اللي بيتنشر للناس، مفيش فيه أي بيانات خاصة):
+The live page runs at (this is the public application link that gets shared, it contains no private data):
 
 https://script.google.com/macros/s/AKfycbwaRUCAuFIydoayKIkWx9A2QnE9Mt560IhTKsSYdd-UXLWh2V77y1FVVVG_dPCmDqUe/exec
 
-## التشغيل محليًا
+## Running locally
 
-افتح `index.html` في المتصفح: التصميم والتحقق من البيانات شغالين عادي، لكن زرار الإرسال مش هيبعت حاجة لأن `google.script.run` مش موجود بره Apps Script (بيظهر رسالة بتقول كده).
+Open `index.html` in a browser: the design and the validation work normally, but the submit button will not send anything because `google.script.run` does not exist outside Apps Script (it shows a message saying so).
 
-## النشر على Google Apps Script
+## Deploying to Google Apps Script
 
-1. اعمل مشروع جديد على [script.google.com](https://script.google.com).
-2. ضيف ملف HTML اسمه `index` وحط فيه محتوى `index.html`.
-3. لو هتفضل الفايلات منفصلة، ضيف `styles.html` و `script.html` بالـ CSS والـ JS، وحط مكانهم في `index.html`:
+1. Create a new project at [script.google.com](https://script.google.com).
+2. Add an HTML file named `index` and put the contents of `index.html` in it.
+3. If you keep the files separate, add `styles.html` and `script.html` with the CSS and JS, and reference them inside `index.html`:
    ```
    <style><?!= include('styles') ?></style>
    <script><?!= include('script') ?></script>
    ```
-   مع دالة مساعدة في `Code.gs`:
+   with a helper in `Code.gs`:
    ```js
    function include(name) {
      return HtmlService.createHtmlOutputFromFile(name).getContent();
    }
    ```
-   أو الأسهل: حط الـ CSS والـ JS جوه `index.html` نفسه في `<style>` و `<script>`.
-4. في `Code.gs` خلي فيه دالة `submitApplication(data)` اللي بتستقبل بيانات الفورم.
-5. Deploy → New deployment → Web app → Execute as: Me، Who has access: Anyone.
+   Or, more simply, put the CSS and JS inline in `index.html` inside `<style>` and `<script>`.
+4. In `Code.gs`, keep the `submitApplication(data)` function that receives the form data.
+5. Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone.
 
-## ملاحظات
+## Notes
 
-- الطلبات بتتجمع في Google Sheet، وكل متقدم بيوصله إيميل تأكيد تلقائي.
-- الفورم بيطلب من المتقدم يوافق إن بياناته تستخدم لأغراض التوظيف فقط.
-- رقم الخط الساخن للمطعم: 15155.
+- Applications are collected in a Google Sheet, and each applicant gets an automatic confirmation email.
+- The form asks applicants to agree that their data is used for recruitment purposes only.
+- Restaurant hotline: 15155.
 
 ---
 
-مطعم ابن الشام - التجمع الخامس / الرحاب
+Ibn Al Sham Restaurant - Fifth Settlement / Rehab
